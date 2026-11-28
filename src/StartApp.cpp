@@ -1,9 +1,17 @@
 #include <qboxlayout.h>
+#include <qlogging.h>
 #include <qpushbutton.h>
 
 #include <QApplication>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFont>
 #include <QMainWindow>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QProcess>
+#include <QThread>
 #include <QSettings>
 #include <QSplitter>
 #include <QTabWidget>
@@ -25,11 +33,55 @@
 
 EntryDefaults loadDefaults();
 
+namespace {
+bool waitForGateway(int timeoutMs) {
+  QNetworkAccessManager manager;
+  QElapsedTimer timer;
+  timer.start();
+
+  while (timer.elapsed() < timeoutMs) {
+    QNetworkReply* reply =
+      manager.get(QNetworkRequest(QUrl("http://127.0.0.1:8420/health")));
+
+    QEventLoop loop;
+    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    loop.exec();
+
+    const bool ok = reply->error() == QNetworkReply::NoError;
+    reply->deleteLater();
+
+    if (ok) return true;
+
+    QThread::msleep(250);
+  }
+
+  return false;
+}
+}  // namespace
+
 int main(int argc, char* argv[]) {
   QApplication app(argc, argv);
   QCoreApplication::setOrganizationName("Issa-Language-Tools");
   QCoreApplication::setApplicationName("Language-Workspace");
   app.setFont(QFont("Noto Sans", 14));
+
+  QProcess* nodeService = new QProcess();
+  nodeService->setWorkingDirectory("services");
+  nodeService->start("node", QStringList{"server.ts"});
+
+  if (!nodeService->waitForStarted(3000)) {
+    qWarning() << "failed to start node service: " << nodeService->errorString();
+  } else if (!waitForGateway(10000)) {
+    qWarning() << "gateway service did not become ready";
+  }
+
+  QObject::connect(nodeService, &QProcess::readyReadStandardOutput, nodeService, [nodeService]() {
+    qInfo() << nodeService->readAllStandardOutput();
+  });
+
+  QObject::connect(nodeService, &QProcess::readyReadStandardError, nodeService, [nodeService]() {
+    qWarning() << nodeService->readAllStandardError();
+  });
 
   // Run Migrations:
   Database db;
@@ -96,7 +148,14 @@ int main(int argc, char* argv[]) {
   window.setCentralWidget(split);
   window.show();
 
-  return app.exec();
+  const int result = app.exec();
+
+  nodeService->terminate();
+  if (!nodeService->waitForFinished(3000)) {
+    nodeService->kill();
+  }
+
+  return result;
 }
 
 EntryDefaults loadDefaults() {

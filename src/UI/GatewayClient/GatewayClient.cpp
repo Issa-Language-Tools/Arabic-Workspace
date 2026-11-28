@@ -30,14 +30,10 @@ void GatewayClient::lookup(const std::string word) {
 }
 
 GatewayClient::GatewayClient(QObject* parent) : QObject(parent) {
-  // TODO: start gateway service
-
   m_NetworkManager = new QNetworkAccessManager(this);
   m_baseUrl = new QUrl("http://127.0.0.1:8420/lookup");
 }
 
 GatewayClient::~GatewayClient() {
-  //  TODO: stop running gateway service
-
   delete m_baseUrl;
 }
