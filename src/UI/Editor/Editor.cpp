@@ -39,8 +39,7 @@ Editor::Editor(Database* db, EntryDefaults* ed, GatewayClient* gateway, QWidget*
     syncTagsFromWord(w);
   });
 
-  stack->addWidget(m_wordList);
-  stack->addStretch();
+  stack->addWidget(m_wordList, 1);
   stack->addWidget(m_newEntry);
 }
 
