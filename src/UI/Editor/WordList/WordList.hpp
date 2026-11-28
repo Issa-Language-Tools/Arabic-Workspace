@@ -16,6 +16,7 @@ public:
 
 signals:
   void wordEdited(const Word& w);
+  void wordDeleted(int id);
 
 private:
   void refreshRow(int r);

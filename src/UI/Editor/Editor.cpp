@@ -40,6 +40,11 @@ Editor::Editor(Database* db, EntryDefaults* ed, GatewayClient* gateway, QWidget*
     syncTagsFromWord(w);
   });
 
+  connect(m_wordList, &WordList::wordDeleted, this, [this](int id) {
+    m_db->deleteWord(id);
+    refreshWords();
+  });
+
   stack->addWidget(m_wordList, 1);
   stack->addWidget(m_newEntry);
 }

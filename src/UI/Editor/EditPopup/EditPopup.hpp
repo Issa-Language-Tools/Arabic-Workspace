@@ -9,9 +9,13 @@ class MultiSelectComboBox;
 class Word;
 
 class EditPopup : public QDialog {
+  Q_OBJECT
 public:
   explicit EditPopup(Word* word, const QStringList& wordforms, const QStringList& tags,
                      QWidget* parent = nullptr);
+
+signals:
+  void deleteRequested(int id);
 
 private:
   QPlainTextEdit* m_inEnglish;

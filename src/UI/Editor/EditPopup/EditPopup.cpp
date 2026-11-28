@@ -3,6 +3,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QString>
@@ -78,12 +79,24 @@ EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList
   tagsRow->addWidget(addTagButton);
   stack->addLayout(tagsRow);
 
+  QPushButton* deleteButton = new QPushButton("Delete");
+  Theme::button(deleteButton);
+
   QPushButton* saveButton = new QPushButton("Save");
   Theme::button(saveButton);
   QPushButton* cancelButton = new QPushButton("Cancel");
   Theme::button(cancelButton);
 
   QHBoxLayout* row = new QHBoxLayout();
+  connect(deleteButton, &QPushButton::clicked, this, [this]() {
+    const QString prompt = QString::fromStdString(w->arabic + " — " + w->english);
+    if (QMessageBox::question(this, "Delete word", prompt,
+                              QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes) {
+      emit deleteRequested(w->id);
+      reject();
+    }
+  });
+
   connect(saveButton, &QPushButton::clicked, this, [this]() {
     w->english = m_inEnglish->toPlainText().toStdString();
     w->arabic = m_inArabic->toPlainText().toStdString();
@@ -95,6 +108,8 @@ EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList
   });
   connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
 
+  row->addWidget(deleteButton);
+  row->addStretch();
   row->addWidget(saveButton);
   row->addWidget(cancelButton);
   stack->addLayout(row);
