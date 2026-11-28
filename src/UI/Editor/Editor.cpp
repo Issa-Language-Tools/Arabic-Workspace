@@ -6,6 +6,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "../../Plumbing/AppPaths.hpp"
 #include "../../Plumbing/Database/Database.hpp"
 #include "../GatewayClient/GatewayClient.hpp"
 #include "EntryDefaults.hpp"
@@ -69,7 +70,7 @@ void Editor::syncTagsFromWord(const Word& w) {
   }
 
   if (changed) {
-    QSettings settings("config.ini", QSettings::IniFormat);
+    QSettings settings(AppPaths::appDataDir() + "/config.ini", QSettings::IniFormat);
     settings.setValue("defaults/tags", m_defaults->tags);
   }
 }
