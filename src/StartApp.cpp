@@ -3,8 +3,10 @@
 #include <qpushbutton.h>
 
 #include <QApplication>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
+#include <QFile>
 #include <QFont>
 #include <QMainWindow>
 #include <QNetworkAccessManager>
@@ -57,6 +59,23 @@ bool waitForGateway(int timeoutMs) {
 
   return false;
 }
+
+QString findServicesDir() {
+  QDir dir(QCoreApplication::applicationDirPath());
+
+  for (int i = 0; i < 4; ++i) {
+    if (QFile::exists(dir.filePath("services/server.ts"))) {
+      return dir.absoluteFilePath("services");
+    }
+    if (!dir.cdUp()) break;
+  }
+
+  if (QFile::exists("services/server.ts")) {
+    return "services";
+  }
+
+  return QString();
+}
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -66,13 +85,19 @@ int main(int argc, char* argv[]) {
   app.setFont(QFont("Noto Sans", 14));
 
   QProcess* nodeService = new QProcess();
-  nodeService->setWorkingDirectory("services");
-  nodeService->start("node", QStringList{"server.ts"});
+  const QString servicesDir = findServicesDir();
 
-  if (!nodeService->waitForStarted(3000)) {
-    qWarning() << "failed to start node service: " << nodeService->errorString();
-  } else if (!waitForGateway(10000)) {
-    qWarning() << "gateway service did not become ready";
+  if (servicesDir.isEmpty()) {
+    qWarning() << "could not locate services directory";
+  } else {
+    nodeService->setWorkingDirectory(servicesDir);
+    nodeService->start("node", QStringList{"server.ts"});
+
+    if (!nodeService->waitForStarted(3000)) {
+      qWarning() << "failed to start node service: " << nodeService->errorString();
+    } else if (!waitForGateway(10000)) {
+      qWarning() << "gateway service did not become ready";
+    }
   }
 
   QObject::connect(nodeService, &QProcess::readyReadStandardOutput, nodeService, [nodeService]() {
