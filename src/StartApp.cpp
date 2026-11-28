@@ -4,16 +4,10 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QElapsedTimer>
-#include <QEventLoop>
 #include <QFile>
 #include <QFont>
 #include <QMainWindow>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
 #include <QProcess>
-#include <QThread>
 #include <QSettings>
 #include <QSplitter>
 #include <QTabWidget>
@@ -36,30 +30,6 @@
 EntryDefaults loadDefaults();
 
 namespace {
-bool waitForGateway(int timeoutMs) {
-  QNetworkAccessManager manager;
-  QElapsedTimer timer;
-  timer.start();
-
-  while (timer.elapsed() < timeoutMs) {
-    QNetworkReply* reply =
-      manager.get(QNetworkRequest(QUrl("http://127.0.0.1:8420/health")));
-
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    loop.exec();
-
-    const bool ok = reply->error() == QNetworkReply::NoError;
-    reply->deleteLater();
-
-    if (ok) return true;
-
-    QThread::msleep(250);
-  }
-
-  return false;
-}
-
 QString findServicesDir() {
   QDir dir(QCoreApplication::applicationDirPath());
 
@@ -95,8 +65,6 @@ int main(int argc, char* argv[]) {
 
     if (!nodeService->waitForStarted(3000)) {
       qWarning() << "failed to start node service: " << nodeService->errorString();
-    } else if (!waitForGateway(10000)) {
-      qWarning() << "gateway service did not become ready";
     }
   }
 
