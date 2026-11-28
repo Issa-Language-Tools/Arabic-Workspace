@@ -1,9 +1,13 @@
 #include <qboxlayout.h>
+#include <qlogging.h>
 #include <qpushbutton.h>
 
 #include <QApplication>
+#include <QDir>
+#include <QFile>
 #include <QFont>
 #include <QMainWindow>
+#include <QProcess>
 #include <QSettings>
 #include <QSplitter>
 #include <QTabWidget>
@@ -25,11 +29,52 @@
 
 EntryDefaults loadDefaults();
 
+namespace {
+QString findServicesDir() {
+  QDir dir(QCoreApplication::applicationDirPath());
+
+  for (int i = 0; i < 4; ++i) {
+    if (QFile::exists(dir.filePath("services/server.ts"))) {
+      return dir.absoluteFilePath("services");
+    }
+    if (!dir.cdUp()) break;
+  }
+
+  if (QFile::exists("services/server.ts")) {
+    return "services";
+  }
+
+  return QString();
+}
+}  // namespace
+
 int main(int argc, char* argv[]) {
   QApplication app(argc, argv);
   QCoreApplication::setOrganizationName("Issa-Language-Tools");
   QCoreApplication::setApplicationName("Language-Workspace");
   app.setFont(QFont("Noto Sans", 14));
+
+  QProcess* nodeService = new QProcess();
+  const QString servicesDir = findServicesDir();
+
+  if (servicesDir.isEmpty()) {
+    qWarning() << "could not locate services directory";
+  } else {
+    nodeService->setWorkingDirectory(servicesDir);
+    nodeService->start("node", QStringList{"server.ts"});
+
+    if (!nodeService->waitForStarted(3000)) {
+      qWarning() << "failed to start node service: " << nodeService->errorString();
+    }
+  }
+
+  QObject::connect(nodeService, &QProcess::readyReadStandardOutput, nodeService, [nodeService]() {
+    qInfo() << nodeService->readAllStandardOutput();
+  });
+
+  QObject::connect(nodeService, &QProcess::readyReadStandardError, nodeService, [nodeService]() {
+    qWarning() << nodeService->readAllStandardError();
+  });
 
   // Run Migrations:
   Database db;
@@ -96,7 +141,14 @@ int main(int argc, char* argv[]) {
   window.setCentralWidget(split);
   window.show();
 
-  return app.exec();
+  const int result = app.exec();
+
+  nodeService->terminate();
+  if (!nodeService->waitForFinished(3000)) {
+    nodeService->kill();
+  }
+
+  return result;
 }
 
 EntryDefaults loadDefaults() {
