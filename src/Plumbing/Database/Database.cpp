@@ -162,7 +162,7 @@ std::vector<Word> Database::getUnexportedWords() {
 
   const char* sql =
     "SELECT id, english, arabic, source, dialect, wordform, category, tags, exported "
-    "FROM words WHERE exported = 0 ORDER BY id DESC;";
+    "FROM words WHERE exported = 0 ORDER BY id ASC;";
 
   sqlite3_stmt* stmt = nullptr;
   if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
