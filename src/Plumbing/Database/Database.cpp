@@ -239,6 +239,26 @@ void Database::setExported(int id, bool exported) {
   sqlite3_finalize(stmt);
 }
 
+void Database::deleteWord(int id) {
+  if (!db || id == 0) return;
+
+  const char* sql = "DELETE FROM words WHERE id = ?;";
+
+  sqlite3_stmt* stmt = nullptr;
+  if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+    fprintf(stderr, "prepare failed: %s\n", sqlite3_errmsg(db));
+    return;
+  }
+
+  sqlite3_bind_int(stmt, 1, id);
+
+  if (sqlite3_step(stmt) != SQLITE_DONE) {
+    fprintf(stderr, "delete failed: %s\n", sqlite3_errmsg(db));
+  }
+
+  sqlite3_finalize(stmt);
+}
+
 std::vector<Word> Database::searchWords(const std::string& query, int limit) {
   std::vector<Word> result;
   if (!db || query.empty()) return result;

@@ -61,10 +61,18 @@ void WordList::refreshRow(int r) {
 
     EditPopup popup(w, m_defaults->wordforms, m_defaults->tags);
 
+    bool deleteRequested = false;
+    int deleteId = -1;
+    connect(&popup, &EditPopup::deleteRequested, this, [&deleteRequested, &deleteId](int id) {
+      deleteRequested = true;
+      deleteId = id;
+    });
+
     if (popup.exec() == QDialog::Accepted) {
       refreshRow(r);
       emit wordEdited(*w);
-    } else {
+    } else if (deleteRequested) {
+      emit wordDeleted(deleteId);
     }
   });
 
