@@ -3,6 +3,7 @@
 #include <QBoxLayout>
 #include <QHeaderView>
 #include <QPushButton>
+#include <QSizePolicy>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 
@@ -12,7 +13,6 @@
 
 namespace {
 constexpr int kRowHeight = 40;
-constexpr int kVisibleRows = 10;
 }  // namespace
 
 WordList::WordList(const EntryDefaults* ed, QWidget* parent) : QWidget(parent), m_defaults(ed) {
@@ -30,7 +30,8 @@ WordList::WordList(const EntryDefaults* ed, QWidget* parent) : QWidget(parent), 
   m_table->setColumnWidth(3, 60);
 
   const int headerHeight = m_table->horizontalHeader()->sizeHint().height();
-  m_table->setFixedHeight(headerHeight + kVisibleRows * kRowHeight);
+  m_table->setMinimumHeight(headerHeight + 3 * kRowHeight);
+  m_table->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
   stack->addWidget(m_table);
 }
