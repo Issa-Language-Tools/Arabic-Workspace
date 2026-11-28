@@ -174,5 +174,16 @@ void MultiSelectComboBox::filterItems(const QString& text) {
 
 void MultiSelectComboBox::updateButtonText() {
   const QStringList items = checkedItems();
-  m_button->setText(items.isEmpty() ? m_placeholder : items.join(", "));
+
+  QString text;
+  if (items.isEmpty()) {
+    text = m_placeholder;
+  } else if (items.size() <= 3) {
+    text = items.join(", ");
+  } else {
+    text = QString("%1, … +%2").arg(items.mid(0, 3).join(", ")).arg(items.size() - 3);
+  }
+
+  m_button->setText(text);
+  m_button->setToolTip(items.join(", "));
 }
