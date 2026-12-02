@@ -36,7 +36,17 @@ QString fieldValue(const Word& w, const QString& field) {
   if (field == "Dialect") return QString::fromStdString(w.dialect);
   if (field == "Wordform") return QString::fromStdString(w.wordform);
   if (field == "Category") return QString::fromStdString(w.category);
-  if (field == "Tags") return QString::fromStdString(w.tags);
+  if (field == "Tags") {
+    // Tags are stored comma-separated internally; Anki expects space-separated
+    // tags, so normalize them on export.
+    QStringList tags;
+    const QStringList raw = QString::fromStdString(w.tags).split(',', Qt::SkipEmptyParts);
+    for (QString tag : raw) {
+      tag = tag.trimmed();
+      if (!tag.isEmpty()) tags << tag;
+    }
+    return tags.join(" ");
+  }
   return QString();
 }
 
