@@ -12,7 +12,11 @@ class WordList : public QWidget {
   Q_OBJECT
 public:
   explicit WordList(const EntryDefaults* ed, QWidget* parent = nullptr);
+
   void setWords(const std::vector<Word>& words);
+  void editWord();  // edit current selection or latest word if not selected
+  void moveSelection(int delta);  // +1 down -1 up
+  int currentOrLastRow() const;
 
 signals:
   void wordEdited(const Word& w);

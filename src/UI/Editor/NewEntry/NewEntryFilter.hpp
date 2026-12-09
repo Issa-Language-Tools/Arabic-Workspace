@@ -6,8 +6,7 @@
 class QEvent;
 class QPlainTextEdit;
 
-// Watches the Arabic/English entry fields and turns key presses into search,
-// focus, and save actions.
+// Watches the Arabic/English entry fields and turns key presses into search
 class NewEntryFilter : public QObject {
   Q_OBJECT
 public:
@@ -22,7 +21,6 @@ private:
 signals:
   void searchRequested(const QString& query);
   void searchCleared();
-  void saveRequested();
 
 private:
   QPlainTextEdit* m_arabic;

@@ -13,8 +13,13 @@ class NewEntry : public QWidget {
   Q_OBJECT
 public:
   explicit NewEntry(const EntryDefaults* ed, QWidget* parent = nullptr);
+
   void clear();  // clear fields
   void save();   // save the current entry
+
+  void focusEnglish();
+  void focusArabic();
+  void clearSearch();
 
 private:
   QPlainTextEdit* m_arabic;

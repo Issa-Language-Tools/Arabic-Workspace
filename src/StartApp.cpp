@@ -140,6 +140,7 @@ int main(int argc, char* argv[]) {
 
   window.setCentralWidget(split);
   window.show();
+  editor->focusEntry();
 
   const int result = app.exec();
 

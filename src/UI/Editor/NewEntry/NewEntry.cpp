@@ -24,7 +24,6 @@ NewEntry::NewEntry(const EntryDefaults* ed, QWidget* parent) : QWidget(parent), 
 
   connect(m_filter, &NewEntryFilter::searchRequested, this, &NewEntry::searchRequested);
   connect(m_filter, &NewEntryFilter::searchCleared, this, &NewEntry::searchCleared);
-  connect(m_filter, &NewEntryFilter::saveRequested, this, &NewEntry::save);
 
   QPushButton* saveButton = new QPushButton("Save");
   Theme::button(saveButton);
@@ -49,6 +48,18 @@ void NewEntry::save() {
 
   emit wordSaved(w);
   this->clear();
+}
+
+void NewEntry::focusEnglish() {
+  m_english->setFocus();
+}
+
+void NewEntry::focusArabic() {
+  m_arabic->setFocus();
+}
+
+void NewEntry::clearSearch() {
+  emit searchCleared();
 }
 
 void NewEntry::clear() {
