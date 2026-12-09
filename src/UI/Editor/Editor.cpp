@@ -1,14 +1,19 @@
 #include "Editor.hpp"
 
 #include <qboxlayout.h>
+#include <qkeysequence.h>
+#include <qlabel.h>
+#include <qnamespace.h>
 
 #include <QSettings>
+#include <QShortcut>
 #include <QString>
 #include <QStringList>
 
 #include "../../Plumbing/AppPaths.hpp"
 #include "../../Plumbing/Database/Database.hpp"
 #include "../GatewayClient/GatewayClient.hpp"
+#include "../Keybindings/Keybindings.hpp"
 #include "EntryDefaults.hpp"
 #include "NewEntry/NewEntry.hpp"
 #include "WordList/WordList.hpp"
@@ -21,6 +26,15 @@ Editor::Editor(Database* db, EntryDefaults* ed, GatewayClient* gateway, QWidget*
   m_wordList->setWords(m_db->getUnexportedWords());
   m_newEntry = new NewEntry(m_defaults);
 
+  // set editor wide keybinds
+  setKeybinds();
+
+  m_hint = new QLabel(m_keybinds->hintText());
+  m_hint->setStyleSheet("color: #888; font-size: 12px;");
+  m_hint->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
+  m_hint->setWordWrap(true);
+
+  // handlers
   connect(m_newEntry, &NewEntry::wordSaved, this, [this](const Word& w) {
     m_db->addNewWord(w);
     m_wordList->setWords(m_db->getUnexportedWords());
@@ -47,6 +61,11 @@ Editor::Editor(Database* db, EntryDefaults* ed, GatewayClient* gateway, QWidget*
 
   stack->addWidget(m_wordList, 1);
   stack->addWidget(m_newEntry);
+  stack->addWidget(m_hint);
+}
+
+void Editor::focusEntry() {
+  m_newEntry->focusArabic();
 }
 
 void Editor::addImportedWords(const std::vector<Word>& words) {
@@ -58,6 +77,16 @@ void Editor::addImportedWords(const std::vector<Word>& words) {
 
 void Editor::refreshWords() {
   m_wordList->setWords(m_db->getUnexportedWords());
+}
+
+void Editor::setKeybinds() {
+  m_keybinds = new Keybindings(this, this);
+  m_keybinds->bind("select-english", QKeySequence(Qt::CTRL | Qt::Key_L), [this] { m_newEntry->focusEnglish(); });
+  m_keybinds->bind("select-arabic", QKeySequence(Qt::CTRL | Qt::Key_H), [this] { m_newEntry->focusArabic(); });
+  m_keybinds->bind("save-word", QKeySequence(Qt::CTRL | Qt::Key_S), [this] { m_newEntry->save(); });
+  m_keybinds->bind("edit-word", QKeySequence(Qt::CTRL | Qt::Key_E), [this] { m_wordList->editWord(); });
+  m_keybinds->bind("row-up", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { m_wordList->moveSelection(-1); });
+  m_keybinds->bind("row-down", QKeySequence(Qt::CTRL | Qt::Key_J), [this] { m_wordList->moveSelection(1); });
 }
 
 void Editor::syncTagsFromWord(const Word& w) {

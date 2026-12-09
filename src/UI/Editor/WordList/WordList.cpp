@@ -20,6 +20,8 @@ WordList::WordList(const EntryDefaults* ed, QWidget* parent) : QWidget(parent), 
 
   m_table = new QTableWidget(0, 4, this);
   m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+  m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+  m_table->setSelectionMode(QAbstractItemView::SingleSelection);
   Theme::table(m_table);
   m_table->setHorizontalHeaderLabels({"Arabic", "English", "Tags", ""});
 
@@ -45,6 +47,28 @@ void WordList::setWords(const std::vector<Word>& words) {
   }
 }
 
+void WordList::editWord() {
+  const int r = currentOrLastRow();
+  Word* w = &m_words[r];
+
+  EditPopup popup(w, m_defaults->wordforms, m_defaults->tags);
+
+  bool deleteRequested = false;
+  int deleteId = -1;
+
+  connect(&popup, &EditPopup::deleteRequested, this, [&deleteRequested, &deleteId](int id) {
+    deleteRequested = true;
+    deleteId = id;
+  });
+
+  if (popup.exec() == QDialog::Accepted) {
+    refreshRow(r);
+    emit wordEdited(*w);
+  } else if (deleteRequested) {
+    emit wordDeleted(deleteId);
+  }
+}
+
 void WordList::refreshRow(int r) {
   const Word& w = m_words[r];
 
@@ -56,26 +80,25 @@ void WordList::refreshRow(int r) {
   Theme::button(editButton);
 
   // Capture only the row index, then look up the Word when the button is clicked.
-  connect(editButton, &QPushButton::clicked, this, [this, r]() {
-    Word* w = &m_words[r];
-
-    EditPopup popup(w, m_defaults->wordforms, m_defaults->tags);
-
-    bool deleteRequested = false;
-    int deleteId = -1;
-    connect(&popup, &EditPopup::deleteRequested, this, [&deleteRequested, &deleteId](int id) {
-      deleteRequested = true;
-      deleteId = id;
-    });
-
-    if (popup.exec() == QDialog::Accepted) {
-      refreshRow(r);
-      emit wordEdited(*w);
-    } else if (deleteRequested) {
-      emit wordDeleted(deleteId);
-    }
-  });
+  connect(editButton, &QPushButton::clicked, this, [this, r]() { editWord(); });
 
   m_table->setCellWidget(r, 3, editButton);
   m_table->setRowHeight(r, kRowHeight);
+}
+
+int WordList::currentOrLastRow() const {
+  const int row = m_table->currentRow();
+  return row >= 0 ? row : m_table->rowCount() - 1;
+}
+
+void WordList::moveSelection(int delta) {
+  const int rows = m_table->rowCount();
+
+  if (rows == 0) return;
+
+  int next = m_table->currentRow() + delta;
+  next = std::max(0, std::min(next, rows - 1));
+
+  m_table->setCurrentCell(next, 0);
+  m_table->setFocus();
 }

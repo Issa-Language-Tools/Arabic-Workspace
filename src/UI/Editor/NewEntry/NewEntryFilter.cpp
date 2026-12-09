@@ -5,7 +5,7 @@
 #include <QPlainTextEdit>
 
 NewEntryFilter::NewEntryFilter(QPlainTextEdit* arabic, QPlainTextEdit* english, QObject* parent)
-    : QObject(parent), m_arabic(arabic), m_english(english) {}
+  : QObject(parent), m_arabic(arabic), m_english(english) {}
 
 bool NewEntryFilter::eventFilter(QObject* watched, QEvent* event) {
   if (event->type() == QEvent::KeyPress) {
@@ -15,27 +15,6 @@ bool NewEntryFilter::eventFilter(QObject* watched, QEvent* event) {
     // Tab triggers search; it does not move focus.
     if (key->key() == Qt::Key_Tab && !ctrl && !(key->modifiers() & Qt::ShiftModifier)) {
       handleTabSearch(watched);
-      return true;
-    }
-
-    // Vim-style focus movement.
-    if (ctrl && key->key() == Qt::Key_H) {
-      m_arabic->setFocus();
-      return true;
-    }
-    if (ctrl && key->key() == Qt::Key_L) {
-      m_english->setFocus();
-      return true;
-    }
-
-    if (ctrl && key->key() == Qt::Key_S) {
-      emit saveRequested();
-      return true;
-    }
-
-    // Escape clears the search view without clearing the entry.
-    if (key->key() == Qt::Key_Escape && !ctrl) {
-      emit searchCleared();
       return true;
     }
   }
