@@ -19,6 +19,7 @@ public:
   void setPlaceholder(const QString& text);
   void setCheckedItems(const QStringList& items);
   void addCheckedItem(const QString& text);
+  void popup();
   QStringList checkedItems() const;
 
 signals:
