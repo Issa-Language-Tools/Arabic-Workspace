@@ -13,9 +13,16 @@ class EditPopup : public QDialog {
 public:
   explicit EditPopup(Word* word, const QStringList& wordforms, const QStringList& tags,
                      QWidget* parent = nullptr);
+  ~EditPopup();
+
+protected:
+  bool eventFilter(QObject* watched, QEvent* event) override;
 
 signals:
   void deleteRequested(int id);
+
+private:
+  void save();
 
 private:
   QPlainTextEdit* m_inEnglish;

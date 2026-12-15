@@ -69,6 +69,10 @@ MultiSelectComboBox::~MultiSelectComboBox() {
   }
 }
 
+void MultiSelectComboBox::popup() {
+  togglePopup();
+}
+
 bool MultiSelectComboBox::eventFilter(QObject* watched, QEvent* event) {
   if (event->type() == QEvent::KeyPress) {
     QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
