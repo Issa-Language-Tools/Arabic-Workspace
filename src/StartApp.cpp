@@ -158,8 +158,8 @@ EntryDefaults loadDefaults() {
   EntryDefaults defaults;
   defaults.source = settings.value("defaults/source", "").toString();
   defaults.dialect = settings.value("defaults/dialect", "").toString();
-  defaults.wordforms = settings.value("defaults/wordforms", "").toStringList();
-  defaults.tags = settings.value("defaults/tags", "").toStringList();
+  defaults.wordforms = settings.value("defaults/wordforms", QStringList()).toStringList();
+  defaults.tags = settings.value("defaults/tags", QStringList()).toStringList();
 
   return defaults;
 }

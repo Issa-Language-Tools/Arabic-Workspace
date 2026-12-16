@@ -15,7 +15,12 @@ public:
 
   void setWords(const std::vector<Word>& words);
   void editWord();  // edit current selection or latest word if not selected
+  
   void moveSelection(int delta);  // +1 down -1 up
+  void selectRow(const int target); // select row directly
+  void selectFirstRow();
+  void selectLastRow();
+
   int currentOrLastRow() const;
 
 signals:
@@ -24,6 +29,7 @@ signals:
 
 private:
   void refreshRow(int r);
+  void setCurrentRow(const int row);
 
 private:
   QTableWidget* m_table;

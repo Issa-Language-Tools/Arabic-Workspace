@@ -3,6 +3,7 @@
 #include <QDialog>
 #include <QStringList>
 
+class Keybindings;
 class QLineEdit;
 class QPlainTextEdit;
 class MultiSelectComboBox;
@@ -13,16 +14,13 @@ class EditPopup : public QDialog {
 public:
   explicit EditPopup(Word* word, const QStringList& wordforms, const QStringList& tags,
                      QWidget* parent = nullptr);
-  ~EditPopup();
-
-protected:
-  bool eventFilter(QObject* watched, QEvent* event) override;
 
 signals:
   void deleteRequested(int id);
 
 private:
   void save();
+  void setKeybinds();
 
 private:
   QPlainTextEdit* m_inEnglish;
@@ -32,5 +30,6 @@ private:
   MultiSelectComboBox* m_inWordForm;
   MultiSelectComboBox* m_inTags;
   QLineEdit* m_newTagInput;
+  Keybindings* m_keybinds;
   Word* w;
 };
