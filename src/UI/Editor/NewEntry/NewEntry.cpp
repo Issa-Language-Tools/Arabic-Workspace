@@ -4,6 +4,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 
+#include "../../Keybindings/ArabicPlainTextEdit/ArabicPlainTextEdit.hpp"
 #include "../../Theme/Theme.hpp"
 #include "EntryDefaults.hpp"
 #include "NewEntryFilter.hpp"
@@ -13,7 +14,7 @@ NewEntry::NewEntry(const EntryDefaults* ed, QWidget* parent) : QWidget(parent), 
   QVBoxLayout* stack = new QVBoxLayout(this);
   QHBoxLayout* row = new QHBoxLayout();
 
-  m_arabic = new QPlainTextEdit();
+  m_arabic = new ArabicPlainTextEdit();
   Theme::editor(m_arabic, "عربي");
   m_english = new QPlainTextEdit();
   Theme::editor(m_english, "English");
