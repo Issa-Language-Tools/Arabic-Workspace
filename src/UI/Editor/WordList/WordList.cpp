@@ -91,14 +91,27 @@ int WordList::currentOrLastRow() const {
   return row >= 0 ? row : m_table->rowCount() - 1;
 }
 
-void WordList::moveSelection(int delta) {
+void WordList::setCurrentRow(const int row) {
   const int rows = m_table->rowCount();
-
   if (rows == 0) return;
 
-  int next = m_table->currentRow() + delta;
-  next = std::max(0, std::min(next, rows - 1));
-
-  m_table->setCurrentCell(next, 0);
+  const int clamped = std::max(0, std::min(row, rows - 1));
+  m_table->setCurrentCell(clamped, 0);
   m_table->setFocus();
+}
+
+void WordList::moveSelection(int delta) {
+  setCurrentRow(m_table->currentRow() + delta);
+}
+
+void WordList::selectRow(const int target) {
+  setCurrentRow(target);
+}
+
+void WordList::selectFirstRow() {
+  setCurrentRow(0);
+}
+
+void WordList::selectLastRow() {
+  setCurrentRow(m_table->rowCount() - 1);
 }

@@ -87,6 +87,8 @@ void Editor::setKeybinds() {
   m_keybinds->bind("edit-word", QKeySequence(Qt::CTRL | Qt::Key_E), [this] { m_wordList->editWord(); });
   m_keybinds->bind("row-up", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { m_wordList->moveSelection(-1); });
   m_keybinds->bind("row-down", QKeySequence(Qt::CTRL | Qt::Key_J), [this] { m_wordList->moveSelection(1); });
+  m_keybinds->bind("row-first", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_K), [this] { m_wordList->selectFirstRow(); });
+  m_keybinds->bind("row-last", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_J), [this] { m_wordList->selectLastRow(); });
 
   // Alt is reserved for movement; swallow any Alt key that isn't bound above.
   m_keybinds->reserveModifier(Qt::AltModifier);
