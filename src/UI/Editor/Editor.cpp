@@ -81,12 +81,15 @@ void Editor::refreshWords() {
 
 void Editor::setKeybinds() {
   m_keybinds = new Keybindings(this, this);
-  m_keybinds->bind("select-english", QKeySequence(Qt::CTRL | Qt::Key_L), [this] { m_newEntry->focusEnglish(); });
-  m_keybinds->bind("select-arabic", QKeySequence(Qt::CTRL | Qt::Key_H), [this] { m_newEntry->focusArabic(); });
+  m_keybinds->bind("select-english", QKeySequence(Qt::ALT | Qt::Key_E), [this] { m_newEntry->focusEnglish(); });
+  m_keybinds->bind("select-arabic", QKeySequence(Qt::ALT | Qt::Key_A), [this] { m_newEntry->focusArabic(); });
   m_keybinds->bind("save-word", QKeySequence(Qt::CTRL | Qt::Key_S), [this] { m_newEntry->save(); });
   m_keybinds->bind("edit-word", QKeySequence(Qt::CTRL | Qt::Key_E), [this] { m_wordList->editWord(); });
   m_keybinds->bind("row-up", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { m_wordList->moveSelection(-1); });
   m_keybinds->bind("row-down", QKeySequence(Qt::CTRL | Qt::Key_J), [this] { m_wordList->moveSelection(1); });
+
+  // Alt is reserved for movement; swallow any Alt key that isn't bound above.
+  m_keybinds->reserveModifier(Qt::AltModifier);
 }
 
 void Editor::syncTagsFromWord(const Word& w) {

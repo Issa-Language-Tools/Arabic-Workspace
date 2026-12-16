@@ -12,6 +12,7 @@
 #include <QString>
 
 #include "../../FormHelpers.hpp"
+#include "../../Keybindings/Keybindings.hpp"
 #include "../../Theme/Theme.hpp"
 #include "Word.hpp"
 
@@ -20,6 +21,13 @@ EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList
 
   QVBoxLayout* stack = new QVBoxLayout(this);
   this->w = word;
+
+  setKeybinds();
+
+  QLabel* hint = new QLabel(m_keybinds->hintText());
+  hint->setStyleSheet("color: #888; font-size: 12px;");
+  hint->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
+  hint->setWordWrap(true);
 
   m_inEnglish = addLabeledRow(stack, "[E]nglish", QString::fromStdString(w->english));
   m_inArabic = addLabeledRow(stack, "[A]rabic", QString::fromStdString(w->arabic));
@@ -108,21 +116,7 @@ EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList
   row->addWidget(saveButton);
   row->addWidget(cancelButton);
   stack->addLayout(row);
-
-  // Footnote hint: explicit keybinds for the popup.
-  QLabel* hint = new QLabel(
-      "Alt+E: English   Alt+A: Arabic   Alt+S: Source   Alt+D: Dialect   "
-      "Alt+W: Wordform   Alt+Q: Tags   Ctrl+Enter: Save");
-  hint->setStyleSheet("color: #888; font-size: 12px;");
-  hint->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
-  hint->setWordWrap(true);
   stack->addWidget(hint);
-
-  qApp->installEventFilter(this);
-}
-
-EditPopup::~EditPopup() {
-  qApp->removeEventFilter(this);
 }
 
 void EditPopup::save() {
@@ -135,45 +129,20 @@ void EditPopup::save() {
   accept();
 }
 
-// override the event filter for this particular focus to impose our keybinding
-bool EditPopup::eventFilter(QObject* watched, QEvent* event) {
-  if (event->type() == QEvent::KeyPress) {
-    QWidget* focus = QApplication::focusWidget();
-    if (focus && isAncestorOf(focus)) {
-      QKeyEvent* ke = (QKeyEvent*)event;
+void EditPopup::setKeybinds() {
+  m_keybinds = new Keybindings(this, this);
 
-      const int key = ke->key();
-      const Qt::KeyboardModifiers mods = ke->modifiers();
+  m_keybinds->bind("english", QKeySequence(Qt::ALT | Qt::Key_E), [this] { m_inEnglish->setFocus(); });
+  m_keybinds->bind("arabic", QKeySequence(Qt::ALT | Qt::Key_A), [this] { m_inArabic->setFocus(); });
+  m_keybinds->bind("source", QKeySequence(Qt::ALT | Qt::Key_S), [this] { m_inSource->setFocus(); });
+  m_keybinds->bind("dialect", QKeySequence(Qt::ALT | Qt::Key_D), [this] { m_inDialect->setFocus(); });
+  m_keybinds->bind("wordform", QKeySequence(Qt::ALT | Qt::Key_W), [this] { m_inWordForm->popup(); });
+  m_keybinds->bind("tags", QKeySequence(Qt::ALT | Qt::Key_Q), [this] { m_inTags->popup(); });
 
-      if ((mods & Qt::ControlModifier) &&
-          (key == Qt::Key_S || key == Qt::Key_Return || key == Qt::Key_Enter)) {
-        save();
-        return true;
-      }
+  m_keybinds->bind("save", QKeySequence(Qt::CTRL | Qt::Key_S), [this] { save(); });
+  m_keybinds->bind("save", QKeySequence(Qt::CTRL | Qt::Key_Return), [this] { save(); });
+  m_keybinds->bind("save", QKeySequence(Qt::CTRL | Qt::Key_Enter), [this] { save(); });
 
-      if (mods & Qt::AltModifier) {
-        switch (key) {
-          case Qt::Key_E:
-            m_inEnglish->setFocus();
-            return true;
-          case Qt::Key_A:
-            m_inArabic->setFocus();
-            return true;
-          case Qt::Key_W:
-            m_inWordForm->popup();
-            return true;
-          case Qt::Key_S:
-            m_inSource->setFocus();
-            return true;
-          case Qt::Key_D:
-            m_inDialect->setFocus();
-            return true;
-          case Qt::Key_Q:
-            m_inTags->popup();
-            return true;
-        }
-      }
-    }
-  }
-  return QDialog::eventFilter(watched, event);
+  // swallow unbound Alt keys.
+  m_keybinds->reserveModifier(Qt::AltModifier);
 }

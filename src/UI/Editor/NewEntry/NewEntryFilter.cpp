@@ -1,4 +1,5 @@
 #include "NewEntryFilter.hpp"
+#include <qnamespace.h>
 
 #include <QEvent>
 #include <QKeyEvent>
@@ -11,9 +12,10 @@ bool NewEntryFilter::eventFilter(QObject* watched, QEvent* event) {
   if (event->type() == QEvent::KeyPress) {
     QKeyEvent* key = static_cast<QKeyEvent*>(event);
     const bool ctrl = key->modifiers() & Qt::ControlModifier;
+    const bool shift = key->modifiers() & Qt::ShiftModifier;
 
     // Tab triggers search; it does not move focus.
-    if (key->key() == Qt::Key_Tab && !ctrl && !(key->modifiers() & Qt::ShiftModifier)) {
+    if (key->key() == Qt::Key_Tab && !ctrl && !shift) {
       handleTabSearch(watched);
       return true;
     }
