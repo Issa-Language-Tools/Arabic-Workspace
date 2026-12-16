@@ -31,6 +31,7 @@ add_executable(workspace
     src/UI/Editor/EditPopup/EditPopup.cpp
     src/UI/Editor/EditPopup/MultiSelectComboBox/MultiSelectComboBox.cpp
     src/UI/Keybindings/Keybindings.cpp
+    src/UI/Keybindings/ArabicPlainTextEdit/ArabicPlainTextEdit.cpp
     src/UI/Settings/Settings.cpp
     src/UI/Theme/Theme.cpp
     src/UI/Dictionary/DictionaryPanel.cpp
