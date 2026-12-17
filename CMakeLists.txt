@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(StartApp LANGUAGES CXX)
+project(StartApp LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,11 +11,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
-find_package(SQLite3 REQUIRED)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/release")
 
 add_executable(workspace
+    vendor/sqlite3/sqlite3.c
     src/StartApp.cpp
     src/Plumbing/AppPaths.cpp
     src/Plumbing/Database/Database.cpp
@@ -38,6 +38,6 @@ add_executable(workspace
     src/UI/GatewayClient/GatewayClient.cpp
 )
 
-target_include_directories(workspace PRIVATE ${CMAKE_SOURCE_DIR}/structs)
+target_include_directories(workspace PRIVATE ${CMAKE_SOURCE_DIR}/structs ${CMAKE_SOURCE_DIR}/vendor/sqlite3)
 
-target_link_libraries(workspace PRIVATE Qt6::Widgets Qt6::Network SQLite3::SQLite3)
+target_link_libraries(workspace PRIVATE Qt6::Widgets Qt6::Network)
