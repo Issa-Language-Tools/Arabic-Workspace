@@ -11,8 +11,6 @@
 #include <sstream>
 #include <vector>
 
-#define MIGRATIONS_PATH "/home/issaaboudi/Dev/language-workspace/migrations/";
-
 Status check_versions_db(sqlite3** versions) {
   Status res;
   if ((res = initialize_versions_db(versions)) != Status::OK) {
@@ -70,7 +68,13 @@ std::string get_latest_migration(sqlite3* versions) {
 Status apply_migration_versions(sqlite3* versions, sqlite3* db) {
   std::string latest = get_latest_migration(versions);
 
-  fs::path path = MIGRATIONS_PATH;
+  const QString migrationsDir = AppPaths::migrationsDir();
+  if (migrationsDir.isEmpty()) {
+    fprintf(stderr, "could not locate migrations directory\r\n");
+    return Status::ERR_IO;
+  }
+
+  fs::path path = migrationsDir.toStdString();
 
   std::vector<fs::path> files;
   for (const fs::directory_entry& entry : fs::directory_iterator(path)) {
