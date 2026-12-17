@@ -13,7 +13,7 @@
 
 #include "../../../../Plumbing/Database/Database.hpp"
 #include "../../../Theme/Theme.hpp"
-#include "../../EditPopup/MultiSelectComboBox/MultiSelectComboBox.hpp"
+#include "../../../Widgets/MultiSelectComboBox/MultiSelectComboBox.hpp"
 #include "Word.hpp"
 
 namespace {

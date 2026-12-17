@@ -14,6 +14,7 @@
 #include "../../FormHelpers.hpp"
 #include "../../Keybindings/Keybindings.hpp"
 #include "../../Theme/Theme.hpp"
+#include "../../Widgets/MultiSelectComboBox/MultiSelectComboBox.hpp"
 #include "Word.hpp"
 
 EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList& tags, QWidget* parent) : QDialog(parent) {

@@ -4,7 +4,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 
-#include "../../Keybindings/ArabicPlainTextEdit/ArabicPlainTextEdit.hpp"
+#include "../../Widgets/ArabicPlainTextEdit/ArabicPlainTextEdit.hpp"
 #include "../../Theme/Theme.hpp"
 #include "EntryDefaults.hpp"
 #include "NewEntryFilter.hpp"

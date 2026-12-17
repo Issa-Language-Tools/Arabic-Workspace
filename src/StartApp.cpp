@@ -17,7 +17,7 @@
 #include "./Plumbing/AppPaths.hpp"
 #include "./Plumbing/Database/Database.hpp"
 #include "UI/Dictionary/DictionaryPanel.hpp"
-#include "UI/Editor/EditPopup/MultiSelectComboBox/MultiSelectComboBox.hpp"
+#include "UI/Widgets/MultiSelectComboBox/MultiSelectComboBox.hpp"
 #include "UI/Editor/Editor.hpp"
 #include "UI/Editor/ImportExport/ExportHelper/ExportHelper.hpp"
 #include "UI/Editor/ImportExport/ImportExport.hpp"

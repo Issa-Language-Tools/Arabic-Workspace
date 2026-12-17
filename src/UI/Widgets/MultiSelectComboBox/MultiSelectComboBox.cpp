@@ -11,7 +11,7 @@
 #include <QSet>
 #include <QVBoxLayout>
 
-#include "../../../Theme/Theme.hpp"
+#include "../../Theme/Theme.hpp"
 
 namespace {
 class CheckList : public QListWidget {
