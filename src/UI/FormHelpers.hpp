@@ -8,8 +8,8 @@
 #include <QString>
 #include <QStringList>
 
-#include "Editor/EditPopup/MultiSelectComboBox/MultiSelectComboBox.hpp"
-#include "Keybindings/ArabicPlainTextEdit/ArabicPlainTextEdit.hpp"
+#include "Widgets/ArabicPlainTextEdit/ArabicPlainTextEdit.hpp"
+#include "Widgets/MultiSelectComboBox/MultiSelectComboBox.hpp"
 #include "Theme/Theme.hpp"
 
 inline ArabicPlainTextEdit* addArabicLabeledRow(QVBoxLayout* stack, const QString& label, const QString& value) {
