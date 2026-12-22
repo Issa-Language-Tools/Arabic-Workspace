@@ -81,6 +81,7 @@ void Editor::refreshWords() {
 
 void Editor::setKeybinds() {
   m_keybinds = new Keybindings(this, this);
+  m_keybinds->bind("clear-search", QKeySequence(Qt::Key_Escape), [this] { m_newEntry->clearSearch(); });
   m_keybinds->bind("select-english", QKeySequence(Qt::ALT | Qt::Key_E), [this] { m_newEntry->focusEnglish(); });
   m_keybinds->bind("select-arabic", QKeySequence(Qt::ALT | Qt::Key_A), [this] { m_newEntry->focusArabic(); });
   m_keybinds->bind("save-word", QKeySequence(Qt::CTRL | Qt::Key_S), [this] { m_newEntry->save(); });
