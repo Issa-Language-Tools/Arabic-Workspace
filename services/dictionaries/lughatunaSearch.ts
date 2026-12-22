@@ -6,6 +6,19 @@ import type { Dictionary, Root, SearchResult, Word } from "../types.ts";
 const ISSA_PREFERENCES =
   "&dc%5B%5D=1&dc%5B%5D=8&st%5B%5D=0&st%5B%5D=1&st%5B%5D=2";
 
+// Politeness: cache repeats and pace outgoing requests
+const cache = new Map<string, SearchResult>();
+let lastRequestAt = 0;
+const MIN_INTERVAL_MS = 1500;
+
+async function throttle() {
+  const wait = MIN_INTERVAL_MS - (Date.now() - lastRequestAt);
+  if (wait > 0) {
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  lastRequestAt = Date.now();
+}
+
 export async function searchLughatana(
   searchTerm: string,
 ): Promise<SearchResult> {
@@ -14,27 +27,50 @@ export async function searchLughatana(
   const cleanTerm = searchTerm.trim();
   const encodedTerm = encodeURIComponent(cleanTerm);
 
-  console.log("clean term ", cleanTerm, " encodedTerm ", encodedTerm);
   //ensure searchTerm is not encoded
   if (decodeURI(searchTerm) !== searchTerm)
     throw new Error("Input Error: string must be in raw form");
 
-  const response = await fetch(
-    `https://www.livingarabic.com/en/search?q=${encodedTerm}${ISSA_PREFERENCES}`,
-    {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        Accept:
-          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-        Connection: "keep-alive",
-      },
+  if (cache.has(cleanTerm)) {
+    const cached = cache.get(cleanTerm);
+    if (cached !== undefined) {
+      return cached;
+    }
+  }
+
+  await throttle();
+
+  const url = `https://www.livingarabic.com/en/search?q=${encodedTerm}${ISSA_PREFERENCES}`;
+  const options = {
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      Accept:
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
+      Connection: "keep-alive",
     },
-  );
+  };
+
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    response = await fetch(url, options);
+    if (response.status !== 429 && response.status !== 403) break;
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
+    }
+  }
+
+  if (!response || response.status === 429 || response.status === 403) {
+    throw new Error(
+      "Lughatuna is rate-limiting requests; please try again shortly.",
+    );
+  }
+
   const html = await response.text();
 
   const entry = parseLughatana(html);
+  cache.set(cleanTerm, entry);
 
   return entry;
 }
