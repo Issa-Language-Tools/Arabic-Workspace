@@ -19,6 +19,38 @@ This is my language learning workspace for Arabic Learning
 
 ## Build & Run
 
+### Building on Windows
+
+You will need:
+ [ ] `make`
+ [ ] `cmake`
+ [ ] `ninja`
+ [ ] `mingw` (or another C++ compiler like the Visual Studio one)
+ [ ] `Qt 6` https://doc.qt.io/qt-6/get-and-install-qt.html
+    (Use the GUI installer if on a personal computer)
+ [ ] `sqlite3 mingq package`
+    (Install MSYS2 from https://www.msys2.org and then run `pacman -S mingw-w64-ucrt-x86_64-sqlite3`)
+
+You can install these with [chocolatey](https://chocolatey.org/install):
+
+```
+choco install ninja nodejs make mingw -y
+choco install cmake --installargs 'ADD_CMAKE_TO_PATH=System' -y
+```
+
+### Building on Linux
+
+> apt package manager:
+sudo apt install -y make cmake qt6-base-dev
+
+> pacman package manager:
+sudo pacman -S nodejs make cmake qt6-base
+
+Or you can use the online installer like on windows:
+https://doc.qt.io/qt-6/get-and-install-qt.html
+
+### Run
+
 To build the app run `make all`; to build and launch run `make run` (`build/release/workspace`).
 
 ## Migrations
