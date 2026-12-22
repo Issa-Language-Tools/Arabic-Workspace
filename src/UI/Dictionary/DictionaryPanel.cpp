@@ -1,17 +1,21 @@
 #include "DictionaryPanel.hpp"
 
 #include <QFrame>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QLabel>
+#include <QList>
+#include <QPair>
 #include <QScrollArea>
+#include <QStringList>
 #include <QVBoxLayout>
 
 #include "../Theme/Theme.hpp"
 
 namespace {
 
-QWidget* makeCard(const QString& word, const QString& meaning, const QString& source) {
+QWidget* makeCard(const QString& word, const QStringList& meanings, const QString& source) {
   QFrame* frame = new QFrame();
   Theme::cardFrame(frame);
 
@@ -21,16 +25,17 @@ QWidget* makeCard(const QString& word, const QString& meaning, const QString& so
 
   QLabel* wordLabel = new QLabel(word);
   Theme::cardWord(wordLabel);
+  layout->addWidget(wordLabel);
 
-  QLabel* meaningLabel = new QLabel(meaning);
-  meaningLabel->setWordWrap(true);
-  Theme::cardMeaning(meaningLabel);
+  for (const QString& meaning : meanings) {
+    QLabel* meaningLabel = new QLabel(meaning);
+    meaningLabel->setWordWrap(true);
+    Theme::cardMeaning(meaningLabel);
+    layout->addWidget(meaningLabel);
+  }
 
   QLabel* sourceLabel = new QLabel(source);
   Theme::cardSource(sourceLabel);
-
-  layout->addWidget(wordLabel);
-  layout->addWidget(meaningLabel);
   layout->addWidget(sourceLabel);
 
   return frame;
@@ -67,6 +72,14 @@ void DictionaryPanel::setResults(const QJsonArray& results) {
     delete item;
   }
 
+  struct GroupedWord {
+    QStringList meanings;
+    QString source;
+  };
+
+  QList<QPair<QString, GroupedWord>> groups;
+  QHash<QPair<QString, QString>, int> groupIndex;
+
   for (const QJsonValue& resultValue : results) {
     const QJsonArray dictionaries =
       resultValue.toObject()["dictionaries"].toArray();
@@ -81,14 +94,36 @@ void DictionaryPanel::setResults(const QJsonArray& results) {
 
         for (const QJsonValue& wordValue : words) {
           const QJsonObject word = wordValue.toObject();
-          QWidget* card = makeCard(
-            word["word"].toString(),
-            word["meaning"].toString(),
-            source);
+          const QString text = word["word"].toString();
+          const QString meaning = word["meaning"].toString();
 
-          m_cardsLayout->insertWidget(m_cardsLayout->count() - 1, card);
+          if (text.isEmpty() || meaning.isEmpty()) {
+            continue;
+          }
+
+          const auto key = qMakePair(source, text);
+          int idx = -1;
+          const auto it = groupIndex.constFind(key);
+          if (it != groupIndex.constEnd()) {
+            idx = it.value();
+          } else {
+            idx = groups.size();
+            groupIndex.insert(key, idx);
+            groups.append({text, GroupedWord{}});
+            groups[idx].second.source = source;
+          }
+
+          GroupedWord& group = groups[idx].second;
+          if (!group.meanings.contains(meaning)) {
+            group.meanings.append(meaning);
+          }
         }
       }
     }
+  }
+
+  for (const auto& entry : groups) {
+    QWidget* card = makeCard(entry.first, entry.second.meanings, entry.second.source);
+    m_cardsLayout->insertWidget(m_cardsLayout->count() - 1, card);
   }
 }

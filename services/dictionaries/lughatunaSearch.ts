@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 
 import type { Dictionary, Root, SearchResult, Word } from "../types.ts";
+import { sanitizeMeaning } from "./cleanMeaning.ts";
 
 // search options for fus7a and levantine arabic without examples
 const ISSA_PREFERENCES =
@@ -126,13 +127,13 @@ function parseLughatana(html: string): SearchResult {
         const word = $table.find("thead tr td:nth-child(2)").text().trim();
 
         if (word) {
-          const meaning = $table
-            .find(".meaning")
-            .text()
-            .replace(/\[pronunciation: [^\]]*\]/g, "")
-            .replace(/\[keyword\]/g, "")
-            .replace(/\s+/g, " ")
-            .trim();
+          const meaning = sanitizeMeaning(
+            $table
+              .find(".meaning")
+              .text()
+              .replace(/\[pronunciation: [^\]]*\]/g, "")
+              .replace(/\[keyword\]/g, ""),
+          );
 
           // Extract examples
           const examples: string[] = [];
