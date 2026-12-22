@@ -4,6 +4,7 @@
 #include <QEvent>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QList>
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QMouseEvent>
@@ -23,6 +24,7 @@ protected:
     QListWidgetItem* item = itemAt(event->pos());
     if (item && (item->flags() & Qt::ItemIsUserCheckable)) {
       item->setCheckState(item->checkState() == Qt::Checked ? Qt::Unchecked : Qt::Checked);
+      setCurrentItem(item);
     }
   }
 };
@@ -45,19 +47,22 @@ MultiSelectComboBox::MultiSelectComboBox(QWidget* parent) : QWidget(parent) {
   popupLayout->setSpacing(0);
 
   m_search = new QLineEdit();
-  Theme::searchBox(m_search, "Search…");
+  Theme::searchBox(m_search, "Search… (Ctrl+Enter to add)");
   connect(m_search, &QLineEdit::textChanged, this, &MultiSelectComboBox::filterItems);
   popupLayout->addWidget(m_search);
 
   m_list = new CheckList(m_popup);
   m_list->setFocusPolicy(Qt::NoFocus);
-  m_list->setSelectionMode(QAbstractItemView::NoSelection);
+  m_list->setSelectionMode(QAbstractItemView::SingleSelection);
   Theme::checkList(m_list);
   popupLayout->addWidget(m_list);
 
   connect(m_list, &QListWidget::itemChanged, this, [this](QListWidgetItem*) {
     updateButtonText();
     emit selectionChanged();
+    if (!m_bulkUpdate) {
+      groupCheckedItems();
+    }
   });
 
   qApp->installEventFilter(this);
@@ -76,10 +81,34 @@ void MultiSelectComboBox::popup() {
 bool MultiSelectComboBox::eventFilter(QObject* watched, QEvent* event) {
   if (event->type() == QEvent::KeyPress) {
     QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
-    if (m_popup->isVisible() && keyEvent->key() == Qt::Key_Escape) {
-      m_popup->hide();
-      // Consume the event so the parent dialog doesn't also close on Escape.
-      return true;
+    if (m_popup->isVisible()) {
+      if (keyEvent->key() == Qt::Key_Escape) {
+        m_popup->hide();
+        // Consume the event so the parent dialog doesn't also close on Escape.
+        return true;
+      }
+
+      if (watched == m_search) {
+        const Qt::KeyboardModifiers mods = keyEvent->modifiers();
+        const bool isEnter = keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter;
+
+        if (isEnter && (mods & Qt::ControlModifier)) {
+          addNewItemFromSearch();
+          return true;
+        }
+        if (isEnter) {
+          selectCurrentItem();
+          return true;
+        }
+        if (keyEvent->key() == Qt::Key_J && (mods & Qt::ControlModifier)) {
+          moveHighlight(1);
+          return true;
+        }
+        if (keyEvent->key() == Qt::Key_K && (mods & Qt::ControlModifier)) {
+          moveHighlight(-1);
+          return true;
+        }
+      }
     }
   }
 
@@ -111,10 +140,13 @@ void MultiSelectComboBox::setPlaceholder(const QString& text) {
 
 void MultiSelectComboBox::setCheckedItems(const QStringList& items) {
   const QSet<QString> checked(items.begin(), items.end());
+  m_bulkUpdate = true;
   for (int i = 0; i < m_list->count(); ++i) {
     QListWidgetItem* entry = m_list->item(i);
     entry->setCheckState(checked.contains(entry->text()) ? Qt::Checked : Qt::Unchecked);
   }
+  m_bulkUpdate = false;
+  groupCheckedItems();
   updateButtonText();
 }
 
@@ -173,6 +205,76 @@ void MultiSelectComboBox::filterItems(const QString& text) {
   for (int i = 0; i < m_list->count(); ++i) {
     QListWidgetItem* item = m_list->item(i);
     item->setHidden(!item->text().contains(text, Qt::CaseInsensitive));
+  }
+}
+
+void MultiSelectComboBox::addNewItemFromSearch() {
+  const QString text = m_search->text().trimmed();
+  if (text.isEmpty()) {
+    return;
+  }
+
+  addCheckedItem(text);
+  m_search->clear();
+}
+
+void MultiSelectComboBox::moveHighlight(int delta) {
+  QList<int> visibleRows;
+  for (int i = 0; i < m_list->count(); ++i) {
+    if (!m_list->item(i)->isHidden()) {
+      visibleRows << i;
+    }
+  }
+  if (visibleRows.isEmpty()) {
+    return;
+  }
+
+  int pos = visibleRows.indexOf(m_list->currentRow());
+  if (pos == -1) {
+    pos = (delta > 0) ? -1 : visibleRows.size();
+  }
+  pos = qBound(0, pos + delta, visibleRows.size() - 1);
+
+  const int row = visibleRows[pos];
+  m_list->setCurrentRow(row);
+  m_list->scrollToItem(m_list->item(row));
+}
+
+void MultiSelectComboBox::selectCurrentItem() {
+  QListWidgetItem* item = m_list->currentItem();
+  if (!item) {
+    return;
+  }
+
+  if (item->flags() & Qt::ItemIsUserCheckable) {
+    item->setCheckState(item->checkState() == Qt::Checked ? Qt::Unchecked : Qt::Checked);
+  }
+
+  m_list->setCurrentItem(item);
+  m_search->clear();
+}
+
+void MultiSelectComboBox::groupCheckedItems() {
+  QListWidgetItem* current = m_list->currentItem();
+
+  QList<QListWidgetItem*> items;
+  while (m_list->count() > 0) {
+    items << m_list->takeItem(0);
+  }
+
+  for (QListWidgetItem* item : items) {
+    if (item->checkState() == Qt::Checked) {
+      m_list->addItem(item);
+    }
+  }
+  for (QListWidgetItem* item : items) {
+    if (item->checkState() != Qt::Checked) {
+      m_list->addItem(item);
+    }
+  }
+
+  if (current) {
+    m_list->setCurrentItem(current);
   }
 }
 

@@ -182,6 +182,10 @@ void checkList(QListWidget* l) {
     "}"
     "QListWidget::item:hover {"
     "  background-color: rgb(70, 70, 70);"
+    "}"
+    "QListWidget::item:selected {"
+    "  background-color: rgb(90, 90, 90);"
+    "  color: rgb(245, 245, 245);"
     "}");
 }
 
