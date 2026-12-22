@@ -98,7 +98,10 @@ function parseWiktionary(
   title: string,
 ): Array<{ name: string; root: Root }> {
   const headers = [
-    { header: "==South Levantine Arabic==", name: "Wiktionary — South Levantine Arabic" },
+    {
+      header: "==South Levantine Arabic==",
+      name: "Wiktionary — South Levantine Arabic",
+    },
     { header: "==Arabic==", name: "Wiktionary — Arabic" },
   ];
 
@@ -132,7 +135,9 @@ function parseSection(lines: string[], title: string): Word[] {
       .trim();
 
   const isHeadwordTemplate = (line: string): boolean =>
-    /^\{\{ar-(verb|noun|adj|adjective|proper|participle|gerund|masdar|adverb|preposition|conjunction|interjection|pronoun|numeral|verbal)\b/.test(line);
+    /^\{\{ar-(verb|noun|adj|adjective|proper|participle|gerund|masdar|adverb|preposition|conjunction|interjection|pronoun|numeral|verbal)\b/.test(
+      line,
+    );
 
   // Extract the vocalized Arabic headword from a {{ar-...}} template line.
   // Wiktionary keeps the diacritics in the first template parameter (e.g.
@@ -163,9 +168,7 @@ function parseSection(lines: string[], title: string): Word[] {
   let expectHeadword = false;
 
   const isDef = (line: string) =>
-    line.startsWith("#") &&
-    !line.startsWith("#:") &&
-    !line.startsWith("#*");
+    line.startsWith("#") && !line.startsWith("#:") && !line.startsWith("#*");
 
   const isPosHeader = (line: string) => /^===[^=].*===$/.test(line);
 
