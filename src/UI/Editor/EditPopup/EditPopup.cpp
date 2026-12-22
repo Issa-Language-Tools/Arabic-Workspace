@@ -5,7 +5,6 @@
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -45,7 +44,7 @@ EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList
   }
   m_inWordForm->setCheckedItems(selected);
 
-  // Tags: multi-select from known tags, plus an inline "new tag" input.
+  // New tags are added with Ctrl+Enter in the popup's search field.
   QHBoxLayout* tagsRow = new QHBoxLayout();
   QLabel* tagsLabel = new QLabel("Tags (Alt+Q)");
   Theme::label(tagsLabel);
@@ -72,23 +71,8 @@ EditPopup::EditPopup(Word* word, const QStringList& wordforms, const QStringList
   m_inTags->setItems(tagItems);
   m_inTags->setCheckedItems(existingTags);
 
-  m_newTagInput = new QLineEdit();
-  Theme::lineEdit(m_newTagInput, "New tag");
-
-  QPushButton* addTagButton = new QPushButton("Add");
-  Theme::button(addTagButton);
-  connect(addTagButton, &QPushButton::clicked, this, [this]() {
-    const QString tag = m_newTagInput->text().trimmed();
-    if (!tag.isEmpty()) {
-      m_inTags->addCheckedItem(tag);
-      m_newTagInput->clear();
-    }
-  });
-
   tagsRow->addWidget(tagsLabel);
   tagsRow->addWidget(m_inTags, 1);
-  tagsRow->addWidget(m_newTagInput, 1);
-  tagsRow->addWidget(addTagButton);
   stack->addLayout(tagsRow);
 
   QPushButton* deleteButton = new QPushButton("Delete");

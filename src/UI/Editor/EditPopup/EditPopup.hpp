@@ -4,7 +4,6 @@
 #include <QStringList>
 
 class Keybindings;
-class QLineEdit;
 class QPlainTextEdit;
 class MultiSelectComboBox;
 class Word;
@@ -29,7 +28,6 @@ private:
   QPlainTextEdit* m_inDialect;
   MultiSelectComboBox* m_inWordForm;
   MultiSelectComboBox* m_inTags;
-  QLineEdit* m_newTagInput;
   Keybindings* m_keybinds;
   Word* w;
 };

@@ -32,6 +32,10 @@ private:
   void togglePopup();
   void updateButtonText();
   void filterItems(const QString& text);
+  void addNewItemFromSearch();
+  void moveHighlight(int delta);
+  void selectCurrentItem();
+  void groupCheckedItems();
 
 private:
   QPushButton* m_button;
@@ -39,4 +43,5 @@ private:
   QLineEdit* m_search;
   QListWidget* m_list;
   QString m_placeholder = "Select…";
+  bool m_bulkUpdate = false;
 };
