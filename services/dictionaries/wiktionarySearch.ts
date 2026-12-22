@@ -1,4 +1,5 @@
 import type { Dictionary, Root, SearchResult, Word } from "../types.ts";
+import { sanitizeMeaning } from "./cleanMeaning.ts";
 
 const WIKTIONARY_API = "https://en.wiktionary.org/w/api.php";
 
@@ -130,30 +131,69 @@ function parseSection(lines: string[], title: string): Word[] {
       .replace(/\s+/g, " ")
       .trim();
 
+  const isHeadwordTemplate = (line: string): boolean =>
+    /^\{\{ar-(verb|noun|adj|adjective|proper|participle|gerund|masdar|adverb|preposition|conjunction|interjection|pronoun|numeral|verbal)\b/.test(line);
+
+  // Extract the vocalized Arabic headword from a {{ar-...}} template line.
+  // Wiktionary keeps the diacritics in the first template parameter (e.g.
+  // {{ar-noun|شَرْح|...}} or {{ar-verb|...vn:شَرْح}}); fall back to the
+  // unvocalized title when none is present.
+  const extractHeadword = (line: string): string | null => {
+    const firstPipe = line.indexOf("|");
+    if (firstPipe === -1) return null;
+
+    const rest = line.slice(firstPipe + 1);
+    const secondPipe = rest.indexOf("|");
+    const firstParam = (secondPipe === -1 ? rest : rest.slice(0, secondPipe))
+      .replace(/}}/g, "")
+      .trim();
+
+    const runs = firstParam.match(/[\u0621-\u064A\u064B-\u065F\u0670\u0640]+/g);
+    if (!runs) return null;
+
+    for (const run of runs) {
+      if (/[\u064B-\u065F\u0670]/.test(run)) return run;
+    }
+    return null;
+  };
+
   const words: Word[] = [];
   let currentExamples: string[] = [];
+  let currentHeadword: string | null = null;
+  let expectHeadword = false;
 
-  const isMainDef = (line: string) =>
+  const isDef = (line: string) =>
     line.startsWith("#") &&
     !line.startsWith("#:") &&
-    !line.startsWith("##") &&
     !line.startsWith("#*");
 
+  const isPosHeader = (line: string) => /^===[^=].*===$/.test(line);
+
   const pushWord = () => {
-    if (currentExamples.length > 0) {
+    if (currentExamples.length > 0 && currentExamples[0].length > 0) {
       words.push({
-        word: title,
-        meaning: currentExamples[0],
+        word: currentHeadword ?? title,
+        meaning: sanitizeMeaning(currentExamples[0]),
         examples: currentExamples.slice(1),
       });
-      currentExamples = [];
     }
+    currentExamples = [];
   };
 
   for (const line of lines) {
-    if (isMainDef(line)) {
+    if (isPosHeader(line)) {
       pushWord();
-      currentExamples = [clean(line.replace(/^#+\s*/, ""))];
+      currentHeadword = null;
+      expectHeadword = true;
+    } else if (expectHeadword && isHeadwordTemplate(line)) {
+      currentHeadword = extractHeadword(line);
+      expectHeadword = false;
+    } else if (isDef(line)) {
+      expectHeadword = false;
+      const meaning = clean(line.replace(/^#+\s*/, ""));
+      if (meaning.length === 0) continue;
+      pushWord();
+      currentExamples = [meaning];
     } else if (line.startsWith("#*")) {
       const quote = clean(line.replace(/^#\*\s*/, ""));
       if (quote && currentExamples.length > 0) currentExamples.push(quote);
