@@ -42,6 +42,22 @@ const QHash<QChar, QChar>& arabicMap() {
   };
   return map;
 }
+
+// Harakaat (Arabic diacritics) live on the shifted keys of the Arabic 101 layout.
+const QHash<QChar, QChar>& harakaMap() {
+  static const QHash<QChar, QChar> map = {
+    {'Q', QChar(0x064E)},   // َ fatha
+    {'W', QChar(0x064B)},   // ً fathatan
+    {'E', QChar(0x064F)},   // ُ damma
+    {'R', QChar(0x064C)},   // ٌ dammatan
+    {'A', QChar(0x0650)},   // ِ kasra
+    {'S', QChar(0x064D)},   // ٍ kasratan
+    {'~', QChar(0x0651)},   // ّ shadda
+    {'Z', QChar(0x0651)},   // ّ shadda
+    {'X', QChar(0x0652)},   // ْ sukoon
+  };
+  return map;
+}
 }  // namespace
 
 void ArabicPlainTextEdit::keyPressEvent(QKeyEvent* event) {
@@ -60,19 +76,29 @@ void ArabicPlainTextEdit::keyPressEvent(QKeyEvent* event) {
     return;
   }
 
-  const QChar c = text.at(0).toLower();
+  const QChar c = text.at(0);
+
+  // Harakaat are checked before lowercasing: they are bound to the shifted keys.
+  const QHash<QChar, QChar>& haraka = harakaMap();
+  if (haraka.contains(c)) {
+    insertPlainText(QString(haraka.value(c)));
+    event->accept();
+    return;
+  }
+
+  const QChar lower = c.toLower();
 
   // 'b' is special: the Arabic layout maps it to lam-alef (two characters).
-  if (c == QLatin1Char('b')) {
+  if (lower == QLatin1Char('b')) {
     insertPlainText(QString(QChar(0x0644)) + QChar(0x0627));  // لا
     event->accept();
     return;
   }
 
   const QHash<QChar, QChar>& map = arabicMap();
-  if (map.contains(c)) {
-    insertPlainText(QString(map.value(c)));  // inserts at the caret position
-    event->accept();                         // swallow the Latin character
+  if (map.contains(lower)) {
+    insertPlainText(QString(map.value(lower)));  // inserts at the caret position
+    event->accept();                             // swallow the Latin character
     return;
   }
 
