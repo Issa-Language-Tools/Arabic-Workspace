@@ -22,13 +22,13 @@ This is my language learning workspace for Arabic Learning
 ### Building on Windows
 
 You will need:
- [ ] `make`
- [ ] `cmake`
- [ ] `ninja`
- [ ] `mingw` (or another C++ compiler like the Visual Studio one)
- [ ] `Qt 6` https://doc.qt.io/qt-6/get-and-install-qt.html
+- [ ] `make`
+- [ ] `cmake`
+- [ ] `ninja`
+- [ ] `mingw` (or another C++ compiler like the Visual Studio one)
+- [ ] `Qt 6` https://doc.qt.io/qt-6/get-and-install-qt.html
     (Use the GUI installer if on a personal computer)
- [ ] `sqlite3 mingq package`
+- [ ] `sqlite3 mingq package`
     (Install MSYS2 from https://www.msys2.org and then run `pacman -S mingw-w64-ucrt-x86_64-sqlite3`)
 
 You can install these with [chocolatey](https://chocolatey.org/install):
