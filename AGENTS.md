@@ -1,13 +1,13 @@
-# Arabic Workspace
+# Language Workspace
 
-A Qt-based Arabic language learning workspace (C++17, Qt6 Widgets, SQLite3).
+A Qt-based language learning workspace (C++17, Qt6 Widgets, SQLite3).
 
 ## Ticket prefix
 
 ticket-prefix: ARA
 
 Maps ticket keys like `ARA-XXX` to this repository's GitHub issues
-(`Issa-Language-Tools/Arabic-Workspace#XXX`). Keep this line on its own and
+(`Issa-Language-Tools/Language-Workspace#XXX`). Keep this line on its own and
 unchanged — the ticket-lookup tooling depends on it.
 
 ## Build & run

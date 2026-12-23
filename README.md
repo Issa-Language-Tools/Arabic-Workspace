@@ -1,14 +1,84 @@
-# Purpose
+# Language Workspace (**LAWS**)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-This is my language learning workspace for Arabic Learning
+Language Workspace (**LAWS**) is your one-stop shop for *vocabulary mining* created by [Matthew Issa Aboudi](https://matthewissa.com).
+
+*Vocab Mining* is a term Issa coined to describe the process of extracting new vocabulary words out of content you consume in your target language. As such **LAWS** is intended to allow you to frictionlessly build your target language vocabulary.
+
+This project is open source under GPLv3, so technically-inclined language learners can extend it to support the languages that they're passionate about.
+
+> [!NOTE]
+> Version 1 is written specifically for Arabic; a language-agnostic refactor is planned for the next release
 
 ## Requirements
 
-- Qt 6 (Widgets)
-- SQLite3
+- C++17 compiler (GCC, Clang, MSVC, or MinGW)
 - CMake 3.16+
+- Qt 6 (Widgets + Network modules)
+- Node.js (runs the dictionary gateway service)
+- Qt Advanced Docking System (fetched automatically at configure time)
+- SQLite3 (vendored — bundled, no separate install)
+
+> [!NOTE]
+> The gateway service has npm dependencies. Run `npm install` inside `services/` before first launch.
+
+## Keybindings
+
+The app is keyboard-driven. `Alt` is reserved for field focus, `Ctrl` for actions.
+
+### Global
+
+| Keys | Action |
+|---|---|
+| `Ctrl+1` | Focus the Words (editor) panel |
+| `Ctrl+2` | Focus the Dictionary panel |
+| `Ctrl+3` | Focus the Settings panel |
+| `Ctrl` + `` ` `` | Toggle the sidebar (backtick key) |
+| `Ctrl+=` / `Ctrl+-` | Dictionary card font size up / down |
+
+### Editor — new word
+
+| Keys | Action |
+|---|---|
+| `Alt+A` | Focus the Arabic field |
+| `Alt+E` | Focus the English field |
+| `Ctrl+S` | Save word |
+| `Ctrl+E` | Edit the selected word |
+| `Ctrl+K` / `Ctrl+J` | Move row selection up / down |
+| `Ctrl+Shift+K` / `Ctrl+Shift+J` | Jump to first / last row |
+| `Esc` | Clear search |
+
+### Edit popup
+
+| Keys | Action |
+|---|---|
+| `Alt+A` / `Alt+E` | Arabic / English field |
+| `Alt+S` | Source |
+| `Alt+D` | Dialect |
+| `Alt+W` | Wordform (opens list) |
+| `Alt+Q` | Tags (opens list) |
+| `Ctrl+S` / `Ctrl+Enter` | Save |
+
+### Settings
+
+| Keys | Action |
+|---|---|
+| `Alt+S` | Source |
+| `Alt+D` | Dialect |
+| `Alt+W` | Wordforms |
+| `Alt+Q` | Tags |
+| `Ctrl+S` | Save |
+
+### Multi-select list (wordform / tags)
+
+| Keys | Action |
+|---|---|
+| (typing) | Filter the list |
+| `Ctrl+J` / `Ctrl+K` | Move highlight down / up |
+| `Enter` | Select the highlighted item |
+| `Ctrl+Enter` | Add a new item from the search text |
+| `Esc` | Close |
 
 ## Project Organization
 
@@ -24,34 +94,31 @@ This is my language learning workspace for Arabic Learning
 
 `words.db`      - SQLite database (created on first run)
 
-## Build & Run
+## Building for Development
 
 ### Building on Windows
 
 You will need:
 - [ ] `make`
 - [ ] `cmake`
-- [ ] `ninja`
 - [ ] `mingw` (or another C++ compiler like the Visual Studio one)
-- [ ] `Qt 6` https://doc.qt.io/qt-6/get-and-install-qt.html
-    (Use the GUI installer if on a personal computer)
-- [ ] `sqlite3 mingq package`
-    (Install MSYS2 from https://www.msys2.org and then run `pacman -S mingw-w64-ucrt-x86_64-sqlite3`)
+- [ ] `Qt 6` Use the [GUI installer](https://doc.qt.io/qt-6/get-and-install-qt.html)
+- [ ] `nodejs` (for the dictionary gateway service)
 
 You can install these with [chocolatey](https://chocolatey.org/install):
 
 ```
-choco install ninja nodejs make mingw -y
+choco install nodejs make mingw -y
 choco install cmake --installargs 'ADD_CMAKE_TO_PATH=System' -y
 ```
 
 ### Building on Linux
 
 > apt package manager:
-sudo apt install -y make cmake qt6-base-dev
+sudo apt install -y make cmake qt6-base-dev nodejs npm
 
 > pacman package manager:
-sudo pacman -S nodejs make cmake qt6-base
+sudo pacman -S make cmake qt6-base nodejs npm
 
 Or you can use the online installer like on windows:
 https://doc.qt.io/qt-6/get-and-install-qt.html
