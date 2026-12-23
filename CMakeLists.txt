@@ -22,7 +22,6 @@ add_executable(workspace
     src/Plumbing/Database/Helper.cpp
     src/UI/TitleBar/TitleBar.cpp
     src/UI/Editor/Editor.cpp
-    src/UI/Editor/ImportExport/ImportExport.cpp
     src/UI/Editor/ImportExport/ExportHelper/ExportHelper.cpp
     src/UI/Editor/ImportExport/ImportHelper/ImportHelper.cpp
     src/UI/Editor/NewEntry/NewEntry.cpp
@@ -40,4 +39,36 @@ add_executable(workspace
 
 target_include_directories(workspace PRIVATE ${CMAKE_SOURCE_DIR}/structs ${CMAKE_SOURCE_DIR}/vendor/sqlite3)
 
-target_link_libraries(workspace PRIVATE Qt6::Widgets Qt6::Network)
+include(FetchContent)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_STATIC OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  qtadvanceddocking
+  GIT_REPOSITORY https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
+  GIT_TAG v5.1.1
+)
+FetchContent_MakeAvailable(qtadvanceddocking)
+
+target_link_libraries(workspace PRIVATE Qt6::Widgets Qt6::Network ads::qtadvanceddocking)
+
+# Make the build output self-contained: copy the ADS shared library next to the
+# executable and use an $ORIGIN rpath so it loads from that same directory.
+set_target_properties(workspace PROPERTIES
+  BUILD_RPATH "\$ORIGIN"
+  INSTALL_RPATH "\$ORIGIN")
+
+if(WIN32)
+  add_custom_command(TARGET workspace POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "$<TARGET_FILE:qtadvanceddocking-qt6>"
+      "$<TARGET_FILE_DIR:workspace>"
+    VERBATIM)
+else()
+  add_custom_command(TARGET workspace POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "$<TARGET_FILE:qtadvanceddocking-qt6>"
+      "$<TARGET_SONAME_FILE:qtadvanceddocking-qt6>"
+      "$<TARGET_LINKER_FILE:qtadvanceddocking-qt6>"
+      "$<TARGET_FILE_DIR:workspace>"
+    VERBATIM)
+endif()

@@ -8,14 +8,20 @@
 #include <QList>
 #include <QPair>
 #include <QScrollArea>
+#include <QSettings>
 #include <QStringList>
 #include <QVBoxLayout>
 
+#include "../../Plumbing/AppPaths.hpp"
 #include "../Theme/Theme.hpp"
 
 namespace {
 
-QWidget* makeCard(const QString& word, const QStringList& meanings, const QString& source) {
+constexpr int kFontSizeMin = 9;
+constexpr int kFontSizeMax = 24;
+constexpr int kFontSizeDefault = 13;
+
+QWidget* makeCard(const QString& word, const QStringList& meanings, const QString& source, int baseFontSize) {
   QFrame* frame = new QFrame();
   Theme::cardFrame(frame);
 
@@ -24,18 +30,18 @@ QWidget* makeCard(const QString& word, const QStringList& meanings, const QStrin
   layout->setSpacing(2);
 
   QLabel* wordLabel = new QLabel(word);
-  Theme::cardWord(wordLabel);
+  Theme::cardWord(wordLabel, baseFontSize + 3);
   layout->addWidget(wordLabel);
 
   for (const QString& meaning : meanings) {
     QLabel* meaningLabel = new QLabel(meaning);
     meaningLabel->setWordWrap(true);
-    Theme::cardMeaning(meaningLabel);
+    Theme::cardMeaning(meaningLabel, baseFontSize);
     layout->addWidget(meaningLabel);
   }
 
   QLabel* sourceLabel = new QLabel(source);
-  Theme::cardSource(sourceLabel);
+  Theme::cardSource(sourceLabel, baseFontSize - 2);
   layout->addWidget(sourceLabel);
 
   return frame;
@@ -56,15 +62,40 @@ DictionaryPanel::DictionaryPanel(QWidget* parent) : QWidget(parent) {
   m_cardsLayout = new QVBoxLayout(container);
   m_cardsLayout->setContentsMargins(8, 8, 8, 8);
   m_cardsLayout->setSpacing(8);
-  m_cardsLayout->addStretch();
 
   scroll->setWidget(container);
   outer->addWidget(scroll);
+
+  // Load the persisted card font size.
+  QSettings settings(AppPaths::appDataDir() + "/config.ini", QSettings::IniFormat);
+  m_fontSize = settings.value("dictionary/fontSize", kFontSizeDefault).toInt();
+  m_fontSize = qBound(kFontSizeMin, m_fontSize, kFontSizeMax);
+
+  render();  // initial empty state
 }
 
 void DictionaryPanel::setResults(const QJsonArray& results) {
-  // Clear existing cards, leaving only the trailing stretch item.
-  while (m_cardsLayout->count() > 1) {
+  m_results = results;
+  render();
+}
+
+void DictionaryPanel::increaseFont() {
+  if (m_fontSize >= kFontSizeMax) return;
+  ++m_fontSize;
+  render();
+  persistFontSize();
+}
+
+void DictionaryPanel::decreaseFont() {
+  if (m_fontSize <= kFontSizeMin) return;
+  --m_fontSize;
+  render();
+  persistFontSize();
+}
+
+void DictionaryPanel::render() {
+  // Clear everything in the cards layout.
+  while (m_cardsLayout->count() > 0) {
     QLayoutItem* item = m_cardsLayout->takeAt(0);
     if (QWidget* widget = item->widget()) {
       delete widget;
@@ -80,7 +111,7 @@ void DictionaryPanel::setResults(const QJsonArray& results) {
   QList<QPair<QString, GroupedWord>> groups;
   QHash<QPair<QString, QString>, int> groupIndex;
 
-  for (const QJsonValue& resultValue : results) {
+  for (const QJsonValue& resultValue : m_results) {
     const QJsonArray dictionaries =
       resultValue.toObject()["dictionaries"].toArray();
 
@@ -122,8 +153,21 @@ void DictionaryPanel::setResults(const QJsonArray& results) {
     }
   }
 
-  for (const auto& entry : groups) {
-    QWidget* card = makeCard(entry.first, entry.second.meanings, entry.second.source);
-    m_cardsLayout->insertWidget(m_cardsLayout->count() - 1, card);
+  if (groups.isEmpty()) {
+    QLabel* empty = new QLabel("No results");
+    Theme::emptyState(empty);
+    m_cardsLayout->addWidget(empty, 1);
+    return;
   }
+
+  for (const auto& entry : groups) {
+    QWidget* card = makeCard(entry.first, entry.second.meanings, entry.second.source, m_fontSize);
+    m_cardsLayout->addWidget(card);
+  }
+  m_cardsLayout->addStretch();
+}
+
+void DictionaryPanel::persistFontSize() {
+  QSettings settings(AppPaths::appDataDir() + "/config.ini", QSettings::IniFormat);
+  settings.setValue("dictionary/fontSize", m_fontSize);
 }

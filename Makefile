@@ -4,8 +4,8 @@ SCRIPTS_DIR := scripts
 BINARY      := $(BUILD_DIR)/release/workspace
 JOBS        := $(shell nproc 2>/dev/null || echo 4)
 
-# Suppress noisy Wayland text-input debug messages by default.
-QT_LOGGING_RULES ?= qt.qpa.wayland.textinput=false
+# Suppress noisy Wayland messages (text-input debug + non-popup mouse-grab warning).
+QT_LOGGING_RULES ?= qt.qpa.wayland.textinput=false;qt.qpa.wayland.warning=false
 
 .PHONY: all run run-debug clean configure
 
