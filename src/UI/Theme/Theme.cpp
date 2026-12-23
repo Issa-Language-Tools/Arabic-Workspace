@@ -1,5 +1,6 @@
 #include "Theme.hpp"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFileDialog>
@@ -7,6 +8,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPalette>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
@@ -15,6 +17,40 @@
 #include <QWidget>
 
 namespace Theme {
+
+void applyDarkPalette(QApplication& app) {
+  QPalette p;
+  const QColor window(40, 40, 40);
+  const QColor base(50, 50, 50);
+  const QColor button(55, 55, 55);
+  const QColor text(245, 245, 245);
+  const QColor muted(150, 150, 150);
+  const QColor highlight(90, 90, 90);
+
+  p.setColor(QPalette::Window, window);
+  p.setColor(QPalette::WindowText, text);
+  p.setColor(QPalette::Base, base);
+  p.setColor(QPalette::AlternateBase, QColor(45, 45, 45));
+  p.setColor(QPalette::Text, text);
+  p.setColor(QPalette::Button, button);
+  p.setColor(QPalette::ButtonText, text);
+  p.setColor(QPalette::Highlight, highlight);
+  p.setColor(QPalette::HighlightedText, text);
+  p.setColor(QPalette::Light, QColor(70, 70, 70));
+  p.setColor(QPalette::Midlight, QColor(60, 60, 60));
+  p.setColor(QPalette::Mid, QColor(45, 45, 45));
+  p.setColor(QPalette::Dark, QColor(30, 30, 30));
+  p.setColor(QPalette::Shadow, QColor(20, 20, 20));
+  p.setColor(QPalette::ToolTipBase, base);
+  p.setColor(QPalette::ToolTipText, text);
+  p.setColor(QPalette::PlaceholderText, muted);
+
+  p.setColor(QPalette::Disabled, QPalette::WindowText, muted);
+  p.setColor(QPalette::Disabled, QPalette::Text, muted);
+  p.setColor(QPalette::Disabled, QPalette::ButtonText, muted);
+
+  app.setPalette(p);
+}
 
 void editor(QPlainTextEdit* e, QString placeholder) {
   e->setStyleSheet(
@@ -59,19 +95,31 @@ void cardFrame(QFrame* f) {
     "QFrame { background-color: rgb(50, 50, 50); border-radius: 6px; }");
 }
 
-void cardWord(QLabel* l) {
+void cardWord(QLabel* l, int fontSize) {
   l->setStyleSheet(
-    "color: rgb(245, 245, 245);"
-    "font-size: 16px;"
-    "font-weight: bold;");
+    QString("color: rgb(245, 245, 245); font-size: %1px; font-weight: bold;")
+      .arg(fontSize));
 }
 
-void cardMeaning(QLabel* l) {
-  l->setStyleSheet("color: rgb(220, 220, 220); font-size: 13px;");
+void cardMeaning(QLabel* l, int fontSize) {
+  l->setStyleSheet(
+    QString("color: rgb(220, 220, 220); font-size: %1px;").arg(fontSize));
 }
 
-void cardSource(QLabel* l) {
-  l->setStyleSheet("color: rgb(150, 150, 150); font-size: 11px;");
+void cardSource(QLabel* l, int fontSize) {
+  l->setStyleSheet(
+    QString("color: rgb(150, 150, 150); font-size: %1px;").arg(fontSize));
+}
+
+void emptyState(QLabel* l) {
+  l->setAlignment(Qt::AlignCenter);
+  l->setWordWrap(true);
+  l->setStyleSheet(
+    "background-color: rgb(60, 60, 60);"
+    "color: rgb(160, 160, 160);"
+    "font-size: 14px;"
+    "border-radius: 6px;"
+    "padding: 12px;");
 }
 
 void scrollArea(QScrollArea* area) {
@@ -232,6 +280,31 @@ void tabs(QTabWidget* t) {
     "QTabBar::tab:hover:!selected {"
     "  background-color: rgb(70, 70, 70);"
     "}");
+}
+
+void rail(QWidget* w) {
+  w->setStyleSheet("background-color: rgb(70, 70, 70);");
+}
+
+void railButton(QPushButton* b) {
+  b->setFixedSize(44, 44);
+  b->setStyleSheet(
+    "QPushButton {"
+    "  background-color: transparent;"
+    "  color: rgb(190, 190, 190);"
+    "  border: none;"
+    "  font-size: 18px;"
+    "}"
+    "QPushButton:hover { background-color: rgb(80, 80, 80); }"
+    "QPushButton:checked {"
+    "  background-color: rgb(90, 90, 90);"
+    "  border-left: 2px solid rgb(120, 180, 255);"
+    "  color: rgb(245, 245, 245);"
+    "}");
+}
+
+void topBar(QWidget* w) {
+  w->setStyleSheet("background-color: rgb(55, 55, 55);");
 }
 
 }  // namespace Theme
