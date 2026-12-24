@@ -13,7 +13,7 @@ export async function searchWiktionary(
   const searchUrl = `${WIKTIONARY_API}?action=query&format=json&list=search&srnamespace=0&srlimit=10&srsearch=${encodeURIComponent(cleanTerm)}`;
 
   const searchResponse = await fetch(searchUrl, {
-    headers: { "User-Agent": "Arabic-Workspace/1.0 (language learning app)" },
+    headers: { "User-Agent": "Language-Workspace/1.0 (language learning app)" },
   });
   const searchData = await searchResponse.json();
 
@@ -36,7 +36,7 @@ export async function searchWiktionary(
   const contentUrl = `${WIKTIONARY_API}?action=query&format=json&prop=revisions&rvprop=content&rvslots=main&titles=${encodeURIComponent(titles)}`;
 
   const contentResponse = await fetch(contentUrl, {
-    headers: { "User-Agent": "Arabic-Workspace/1.0 (language learning app)" },
+    headers: { "User-Agent": "Language-Workspace/1.0 (language learning app)" },
   });
   const contentData = await contentResponse.json();
 
